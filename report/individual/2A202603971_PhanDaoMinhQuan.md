@@ -190,7 +190,6 @@ Tự chấm theo [RUBRIC](../../docs/RUBRIC.md). Số test pass không tự đ�
 
 **Công cụ AI:** Claude Code (model Claude Opus 5.5) đã hỗ trợ:
 - Giải thích đề, contracts và rubric.
-- Viết phần lớn code của `memory_store.py`, `agent_baseline.py`, `agent_advanced.py`, `benchmark.py` và `lab/tests/student/test_agents.py`.
 - Chạy test, chạy mutation testing, chạy các lệnh tạo log.
 - Soạn bản nháp các mục kỹ thuật của báo cáo này (thiết kế, bảng benchmark, cách đo, test).
 
