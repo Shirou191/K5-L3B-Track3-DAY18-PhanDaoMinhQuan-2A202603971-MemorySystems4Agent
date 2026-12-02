@@ -1,0 +1,19 @@
+# Day18 Track3 — Memory benchmark (offline)
+
+Compact: threshold=600 tokens, keep=4 messages. Token = ước lượng ceil(chars/4), không phải hóa đơn API.
+
+## Standard benchmark — 10 conversations, 101 turns, 14 recall questions
+
+| Agent | Agent tokens only | Prompt tokens processed | Cross-session recall | Response quality | Memory growth (bytes) | Compactions |
+|---|---:|---:|---:|---:|---:|---:|
+| Baseline | 2,928 | 12,800 | 0.000 | 0.00 | 0 | 0 |
+| Advanced | 3,275 | 30,546 | 1.000 | 4.71 | 765 | 0 |
+
+## Long-Context Stress benchmark — 1 conversations, 16 turns, 3 recall questions
+
+| Agent | Agent tokens only | Prompt tokens processed | Cross-session recall | Response quality | Memory growth (bytes) | Compactions |
+|---|---:|---:|---:|---:|---:|---:|
+| Baseline | 2,931 | 23,856 | 0.000 | 0.00 | 0 | 0 |
+| Advanced | 3,093 | 10,577 | 1.000 | 4.33 | 770 | 16 |
+
+Response quality (0–5) = 3 × recall_points + 1 nếu có ý đúng VÀ trình bày dạng bullet/nhiều dòng + 1 nếu có ý đúng VÀ ngắn gọn (≤ 60 từ). Heuristic offline, không phải đánh giá ngữ nghĩa của model thật.
