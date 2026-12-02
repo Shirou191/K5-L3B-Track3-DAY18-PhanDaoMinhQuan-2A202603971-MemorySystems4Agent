@@ -2,7 +2,7 @@
 
 ## Thông tin và cách tái hiện
 
-- Họ và tên: Phan Dao Minh Quan [BẠN TỰ VIẾT: sửa lại có dấu cho đúng]
+- Họ và tên: Phan Đào Minh Quân
 - MSSV: 2A202603971
 - Repo: https://github.com/Shirou191/K5-L3B-Track3-DAY18-PhanDaoMinhQuan-2A202603971-MemorySystems4Agent
 - Commit code đã chạy để tạo log: `599f146` (log được commit ở `d427cb3`)
@@ -167,7 +167,24 @@ Các lỗi khác đã sửa: chữ "thích" trong "yêu thích" và "giải thí
 
 Không thực hiện bonus (B1 confidence threshold, B2 memory decay, B3 live mode).
 
-[BẠN TỰ VIẾT: tự chấm C1–C10 theo [RUBRIC](../../docs/RUBRIC.md), ghi `điểm bắt buộc/100` và `bonus/0`, nêu phần bạn thấy còn yếu. Gợi ý các điểm còn yếu để cân nhắc: `interests` còn nhiễu trên dữ liệu stress; nhận diện nơi ở phụ thuộc `KNOWN_LOCATIONS`; phủ định viết kiểu khác danh sách tín hiệu (ví dụ "mình đã rời Đà Nẵng") vẫn có thể lọt.]
+Tự chấm theo [RUBRIC](../../docs/RUBRIC.md). Số test pass không tự động đồng nghĩa với điểm tối đa của từng tiêu chí; điểm cuối cùng do TA quyết định sau khi đọc code và vấn đáp.
+
+| Mã | Tiêu chí | Tự chấm | Bằng chứng / lý do trừ |
+|---|---|---:|---|
+| C1 | Estimator dùng chung, ổn định | 5/5 | `estimate_tokens` dùng chung cho 2 agent và benchmark; test `cp1` pass |
+| C2 | CRUD hồ sơ và đường dẫn | 10/10 | Test CRUD/isolation/path pass; thêm test `hoa`/`Hoa` và `../` |
+| C3 | Compact có tác dụng | 14/15 | Giữ recent, summary kế thừa fact, stress giảm khoảng 56% prompt. Trừ 1: phần `Earlier` chỉ giữ trích đoạn ngắn nên mất chi tiết không phải fact |
+| C4 | Baseline và counter | 10/10 | Nhớ cùng thread, quên thread mới, không tạo `User.md`; test `cp2` pass |
+| C5 | Persistent recall | 15/15 | Đọc lại sau instance mới; prompt gồm profile + summary + recent |
+| C6 | Correction, nhiễu, tách user | 9/10 | Correction ghi đè, lọc câu hỏi/đi họp/câu đùa, tách user. Trừ 1: phủ định ngoài danh sách tín hiệu (ví dụ "mình đã rời Đà Nẵng") vẫn có thể lọt; `interests` còn nhiễu |
+| C7 | Định nghĩa chỉ số | 10/10 | Recall 0/0.5/1 có NFC + casefold; quality 0–5 có công thức; đủ 6 cột |
+| C8 | Giao thức benchmark | 10/10 | Test spy pass; mỗi câu recall một thread mới; state tạm riêng; hai lần chạy giống hệt |
+| C9 | Test cá nhân | 5/5 | 4 test cốt lõi + 11 ca ngoài dataset; cả 3 mutation đều bị bắt |
+| C10 | Báo cáo và bằng chứng | 8/10 | Đủ hai bảng, trade-off, memory growth, giới hạn, khai báo AI. Trừ 2: phần lớn code và bản nháp kỹ thuật do AI hỗ trợ (đã khai báo) |
+| | **Tổng bắt buộc** | **96/100** | |
+| | **Bonus** | **0/10** | Không thực hiện B1–B3 |
+
+**Điểm còn yếu:** nhận diện nơi ở phụ thuộc danh sách `KNOWN_LOCATIONS` (chỉ có fallback cho tên riêng viết hoa ngay sau "sống ở"/"đang ở"); extraction dựa trên rule nên sẽ bỏ sót những cách diễn đạt chưa gặp; quality là heuristic hình thức, không đo được độ hữu ích thật của câu trả lời.
 
 ## AI, tài liệu tham khảo và khó khăn
 
@@ -181,4 +198,8 @@ Mọi số liệu trong báo cáo lấy từ log chạy thật ở commit `599f1
 
 **Tài liệu tham khảo:** README, `docs/contracts.md`, `docs/CHECKPOINTS.md`, `docs/RUBRIC.md`, `docs/RULES.md` của repo đề; helper cho sẵn trong `lab/src/vi_text.py`.
 
-[BẠN TỰ VIẾT: phần bạn đã tự đọc, tự chạy và tự kiểm chứng; những câu hỏi bạn đã tự trả lời được (ví dụ: vì sao câu "Hà Nội chỉ là nơi đi họp…" trả về `{}`; vì sao Standard tốn prompt hơn; nếu lưu fact trong dict trên RAM thì test nào fail); khó khăn bạn gặp và quyết định thiết kế nào bạn có thể tự giải thích khi được hỏi.]
+Tự kiểm chứng & khó khăn
+
+1. Phân biệt fact thật với nhiễu. Cùng một câu có thể vừa chứa giá trị sai vừa chứa giá trị đúng: "Product manager chỉ là câu đùa, nghề của mình vẫn là backend engineer". Lọc theo cả câu thì mất luôn fact đúng. Cách giải quyết là tách câu thành mệnh đề rồi lọc từng mệnh đề.
+
+2. Correction có nhiều cách nói: "không còn ở…", "chứ không còn…", "từ Huế sang Đà Nẵng", "lúc đầu mình nói… nhưng thực ra…". Mỗi cách cần một tín hiệu khác nhau.
